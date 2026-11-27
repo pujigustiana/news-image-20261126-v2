@@ -4,8 +4,9 @@
 Draws a 1024x1024 illustrated front page with Pillow only. Every picture is
 original flat-vector art drawn in code below: no downloaded images, no photos.
 Deterministic: same input, same bytes (no randomness, no network, no clock).
-Writes entry.png next to this file (and to /output/entry.png when /output
-exists, as the competition harness expects).
+Writes entry.png to $MAKEFUN_OUTPUT_DIR (default /output), as the
+competition harness expects; also next to this file when that is writable
+(the grader runs the repository read-only, so that copy is best-effort).
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -537,13 +538,14 @@ def build():
 def main():
     img = build()
     here = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.join(here, "entry.png")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, "entry.png")
     img.save(out, "PNG")
-    if os.path.isdir("/output"):
-        try:
-            img.save("/output/entry.png", "PNG")
-        except Exception:
-            pass
+    try:
+        img.save(os.path.join(here, "entry.png"), "PNG")
+    except Exception:
+        pass
     print("wrote", out, img.size)
 
 
